@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIS KDS - Yönetici Kokpiti</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <div class="app-container">
+    
+    <aside class="sidebar left-sidebar">
+      <div class="logo-area">
+        <span class="material-icons-round logo-icon">analytics</span>
+        <div class="logo-text">MIS <span>KDS</span></div>
+      </div>
+      
+      <div class="sidebar-scroll">
+        <div class="control-group">
+          <div class="group-title">VERİ FİLTRELERİ</div>
+          <div class="input-wrapper">
+            <label>Yerleşke Seçimi</label>
+            <select id="branchSelect" class="kds-input"><option value="all">Yükleniyor...</option></select>
+          </div>
+          <div class="input-wrapper">
+            <label>Dönem</label>
+            <select id="periodSelect" class="kds-input">
+              <option value="all">Tüm Dönemler</option>
+              <option value="normal">Normal Ders Haftaları</option>
+              <option value="sinav">Sınav Haftası</option>
+              <option value="bahar">Bahar Şenliği</option>
+              <option value="yaz">Yaz Okulu</option>
+            </select>
+          </div>
+          <div class="input-wrapper">
+            <label>Yıl</label>
+            <select id="yearSelect" class="kds-input"><option value="Tümü">Yükleniyor...</option></select>
+          </div>
+        </div>
+
+        <div class="control-group simulation-box">
+          <div class="group-title" style="margin-bottom:15px;">FİYAT SENARYOSU ⚡</div>
+          <div class="range-wrapper">
+            <label style="display:block; margin-bottom:8px; font-size:12px; color:rgba(255,255,255,0.7);">Genel Fiyat Değişimi</label>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span id="rangeValue" style="background: rgba(47, 225, 47, 0.15); color: #2fe12f; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 14px; border: 1px solid rgba(47, 225, 47, 0.3); min-width: 50px; text-align: center;">%0</span>
+                <input type="range" id="priceRange" min="-20" max="50" value="0" step="5" style="flex: 1; cursor:pointer; accent-color:#2fe12f; height: 6px;">
+            </div>
+          </div>
+          <div class="sim-result" style="margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:rgba(255,255,255,0.6);">Tahmini Ciro Etkisi:</span>
+            <span class="sim-val" style="font-size:18px; font-weight:bold; color:#fff;">₺0</span>
+          </div>
+        </div>
+
+        <div class="recommendation-box">
+          <div class="group-title">SİSTEM ÖNERİLERİ 🤖</div>
+          <ul class="rec-list" id="aiRecommendations"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar" style="justify-content: flex-end;">
+        <div class="topbar-actions">
+            <div class="icon-btn"><span class="material-icons-round">notifications</span></div>
+            <div class="avatar"><span class="material-icons-round">person</span></div>
+        </div>
+      </header>
+
+      <main class="center-grid">
+
+        <div class="chart-card forecast-area">
+          <div class="card-header"><h3>Satış Tahmini ve Gerçekleşen</h3></div>
+          <div class="kpi-line">
+            <div class="kpi-label">Toplam Dönem Satışı</div>
+            <div class="kpi-value" id="salesKpi">0</div>
+          </div>
+          <div class="canvas-wrapper"><canvas id="forecastChart"></canvas></div>
+        </div>
+
+        <div class="chart-card stock-area">
+          <div class="card-header"><h3>Kritik Stok ve Atık Riski</h3></div>
+          <div class="stock-container" style="display:flex; align-items:center; justify-content:center; gap:20px; flex:1;">
+            <div class="stock-pie-canvas" style="width:160px; height:160px; flex-shrink:0;">
+              <canvas id="stockPieChart"></canvas>
+            </div>
+            <div class="stock-legend" id="stockLegend" style="display:flex; flex-direction:column; gap:12px; font-size:12px; color:rgba(255,255,255,0.8); overflow-y:auto; max-height:180px;"></div>
+          </div>
+        </div>
+
+        <div class="chart-card seasonal-area">
+          <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Dönemsel Performans</h3>
+            </div>
+          <div class="canvas-wrapper"><canvas id="seasonalChart"></canvas></div>
+        </div>
+
+        <div class="chart-card campaign-sim-area" style="display:flex; flex-direction:column;">
+          <div class="card-header"><h3>Kampanya Simülatörü 🚀</h3></div>
+          
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:12px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <select id="prodA" class="kds-input" style="flex:1; font-size:12px; margin:0;"><option value="">1. Ürünü Seç</option></select>
+                <span style="color:#2fe12f; font-weight:bold; font-size:18px;">+</span>
+                <select id="prodB" class="kds-input" style="flex:1; font-size:12px; margin:0;"><option value="">2. Ürünü Seç</option></select>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.05);">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                    <label style="font-size:11px; color:#aaa;">İndirim Oranı:</label>
+                    <span id="discVal" style="font-size:11px; color:#fff; font-weight:bold;">%10</span>
+                </div>
+                <input type="range" id="discountRange" min="0" max="50" value="10" step="5" style="width:100%; accent-color:#facc15; cursor:pointer;">
+                
+                <div style="display:flex; justify-content:space-between; margin-top:12px; margin-bottom:5px;">
+                    <label style="font-size:11px; color:#aaa;">Beklenen Satış Artışı:</label>
+                    <span id="volVal" style="font-size:11px; color:#fff; font-weight:bold;">%25</span>
+                </div>
+                <input type="range" id="volumeRange" min="0" max="200" value="25" step="5" style="width:100%; accent-color:#2fe12f; cursor:pointer;">
+            </div>
+
+            <div id="campaignResult" style="display:flex; flex-direction:column; gap:8px; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:#aaa;"><span>Kampanya Fiyatı:</span><span id="resPrice" style="color:#fff;">-</span></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:12px; font-weight:bold; color:#fff;">Tahmini Ekstra Kâr:</span>
+                    <span id="resProfit" style="font-size:18px; font-weight:900; color:#666;">-</span>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card margin-gap-area">
+          <div class="card-header header-row" style="justify-content: space-between;">
+            <h3>Ürün/Kâr Matrisi</h3>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:10px; color:rgba(255,255,255,0.5); letter-spacing:0.5px;">SİMÜLASYON MODU</span>
+                <label class="switch">
+                    <input type="checkbox" id="simModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+          </div>
+          
+          <div id="simResultBox" style="display:none; background:rgba(47, 225, 47, 0.1); padding:8px 12px; border-radius:8px; margin-bottom:10px; border:1px solid rgba(47, 225, 47, 0.3); align-items:center; justify-content:space-between;">
+             <span style="font-size:12px; color:#fff;">Seçili Ürünlerden Kazanç:</span>
+             <span id="simImpactValue" style="font-weight:bold; color:#2fe12f; font-size:14px;">0 ₺</span>
+          </div>
+          
+          <div class="canvas-wrapper"><canvas id="marginGapChart"></canvas></div>
+          <div style="font-size:10px; color:#666; text-align:center; margin-top:5px;">* Baloncuklara tıklayarak simülasyona dahil edebilirsiniz.</div>
+        </div>
+
+        <div class="chart-card profit-area">
+          <div class="card-header"><h3>Şube Bazlı Kârlılık Analizi</h3></div>
+          <div class="canvas-wrapper"><canvas id="profitChart"></canvas></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
